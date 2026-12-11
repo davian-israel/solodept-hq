@@ -3,11 +3,13 @@ FROM rust:1-slim-bookworm AS build
 WORKDIR /app
 # cache dependencies
 COPY Cargo.toml Cargo.lock ./
-RUN mkdir src && echo "fn main(){}" > src/main.rs && cargo build --release && rm -rf src target/release/deps/solodept_hq*
+RUN mkdir src && echo "fn main(){}" > src/main.rs && cargo build --release \
+ && rm -rf src target/release/deps/solodept_hq* target/release/solodept-hq* target/release/.fingerprint/solodept-hq-*
 COPY src ./src
 COPY schema.sql MARKETING.md ./
 COPY static ./static
-RUN cargo build --release
+# make sure cargo rebuilds the real crate, not the cached placeholder
+RUN touch src/main.rs && cargo build --release
 
 # --- run ---
 FROM debian:bookworm-slim
